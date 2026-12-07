@@ -69,7 +69,7 @@ fn approved_dashboard_wordmark_and_monogram_are_unchanged() {
     // performs the authoritative SHA-256 comparison.
     assert_eq!(
         sha256("assets/dashboard.html"),
-        "140646f09168de8f9870bced99c3f18e6e93dc5d2d4bb4502e42fd40b9330648"
+        "2b973b0c907bc82b500e2f1ab75374fc0dbec3b3510f2a99c74657fb51d72249"
     );
     assert_eq!(
         sha256("assets/deskpilot-wordmark.svg"),

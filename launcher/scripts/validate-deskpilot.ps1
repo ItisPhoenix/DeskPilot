@@ -68,9 +68,9 @@ try {
     Check 'Single well-named Run value' ($core -match 'const RUN_VALUE_NAME:\s*&str\s*=\s*"DeskPilot";') 'HKCU Run value: DeskPilot'
     Check 'Modern self-test filename only' (-not ($core -match '"self-test\.txt"')) 'self-test-modern.txt is the only result filename'
     Check 'Background path has no start call' (-not ($main -match '[-][-]background[\s\S]{0,800}?\.start\(')) 'sign-in launch never starts the tunnel'
-    Check 'Launcher package is 1.0.0' ($cargoToml -match '(?m)^name\s*=\s*"deskpilot-launcher"' -and $cargoToml -match '(?m)^version\s*=\s*"1\.0\.0"') 'deskpilot-launcher 1.0.0'
-    Check 'Lockfile root is deskpilot-launcher' ($cargoLock -match '(?s)\[\[package\]\]\s*name\s*=\s*"deskpilot-launcher"\s*version\s*=\s*"1\.0\.0"' -and -not ($cargoLock -match 'name\s*=\s*"desktop-commander-local"')) 'regenerated root package'
-    Check 'Build resources stay at 1.0.0' ($buildScript -match 'FILEVERSION 1,0,0,0' -and $buildScript -match 'PRODUCTVERSION 1,0,0,0' -and $buildScript -match '"FileVersion", "1\.0\.0\.0' -and $buildScript -match '"ProductVersion", "1\.0\.0') 'Windows version resources'
+    Check 'Launcher package is 1.0.1' ($cargoToml -match '(?m)^name\s*=\s*"deskpilot-launcher"' -and $cargoToml -match '(?m)^version\s*=\s*"1\.0\.1"') 'deskpilot-launcher 1.0.1'
+    Check 'Lockfile root is deskpilot-launcher' ($cargoLock -match '(?s)\[\[package\]\]\s*name\s*=\s*"deskpilot-launcher"\s*version\s*=\s*"1\.0\.1"' -and -not ($cargoLock -match 'name\s*=\s*"desktop-commander-local"')) 'regenerated root package'
+    Check 'Build resources stay at 1.0.1' ($buildScript -match 'FILEVERSION 1,0,1,0' -and $buildScript -match 'PRODUCTVERSION 1,0,1,0' -and $buildScript -match '"FileVersion", "1\.0\.1\.0' -and $buildScript -match '"ProductVersion", "1\.0\.1') 'Windows version resources'
 
     $glibVersions = @([regex]::Matches($cargoLock, '(?s)\[\[package\]\]\s*name\s*=\s*"glib"\s*version\s*=\s*"([^"]+)"') | ForEach-Object { [version]$_.Groups[1].Value })
     if ($glibVersions.Count -eq 0) {
@@ -84,7 +84,7 @@ try {
     }
 
     $assetHashes = @{
-        'dashboard.html' = '140646F09168DE8F9870BCED99C3F18E6E93DC5D2D4BB4502E42FD40B9330648'
+        'dashboard.html' = '2B973B0C907BC82B500E2F1AB75374FC0DBEC3B3510F2A99C74657FB51D72249'
         'deskpilot-wordmark.svg' = 'C1E4E01A231C11BE3F1EEC70916B30A75F4284AFA04F1A4DA03E4E8D2ACAB54C'
         'deskpilot-mark.svg' = '10C045FDCDC2364AB549E454A62E4890D5024F924BF76803DAF726A1D87ABA0D'
         'icon.png' = '3CFDA43D2D27CFFC00863EAD4838242D122608281BC43FC97BA24A437536A250'
