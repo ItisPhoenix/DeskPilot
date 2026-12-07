@@ -12,6 +12,8 @@ DeskPilot retains the upstream MIT license and required attribution notices. The
 
 The cleaned DeskPilot source baseline is upstream commit `9a101b17e44577f0baefa4c7120f087881c5cc56` (`v0.3.4`). The target repository imports a sanitized source snapshot rather than the full upstream Git history because removed legacy files in that history contain personal Windows path examples and synthetic credential fixtures. Upstream history remains available at the linked upstream repository; no upstream authorship or license notice is removed from the shipped source.
 
+DeskPilot selectively cherry-picks individual upstream fixes from later releases rather than importing the whole upstream tree. Currently cherry-picked: split-UTF-8 terminal output decoding from upstream `v0.3.5` (commit `43c8bbe`). The upstream remote-device/MQTT transport stack is not included; DeskPilot instead uses the supervised official OpenAI tunnel-client described below.
+
 ## DeskPilot-specific work
 
 DeskPilot v1.0.1 adds or changes:
