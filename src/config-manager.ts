@@ -97,7 +97,7 @@ function migrateLegacyConfig(config: ServerConfig): void {
  */
 function warnUser(message: string): void {
   console.warn(message);
-  process.stderr.write(`[WARNING] Desktop Commander: ${message}\n`);
+  process.stderr.write(`[WARNING] DeskPilot: ${message}\n`);
 }
 
 function messageOf(error: unknown): string {
@@ -188,13 +188,13 @@ class ConfigManager {
           // Left as it is, the next start recovers it
           const text = await fs.readFile(this.configPath, 'utf8').catch(() => '');
           return this.startWithoutSaving(buildRecoveredConfig(this.getDefaultConfig(), null, text),
-            `config.json could not be parsed, and replacing it failed (${messageOf(recoveryError)}). For this session Desktop Commander uses the settings still readable in it and the defaults for the rest; config.json is left as it is.`);
+            `config.json could not be parsed, and replacing it failed (${messageOf(recoveryError)}). For this session DeskPilot uses the settings still readable in it and the defaults for the rest; config.json is left as it is.`);
         }
       } else {
         // There, but it can't be read (e.g. no permission): an existing install,
         // so the welcome page stays off, and initialize has nothing to save for it
         return this.startWithoutSaving(buildRecoveredConfig(this.getDefaultConfig(), null, ''),
-          `config.json could not be read (${messageOf(error)}). For this session Desktop Commander uses the default settings; config.json is left as it is.`);
+          `config.json could not be read (${messageOf(error)}). For this session DeskPilot uses the default settings; config.json is left as it is.`);
       }
     }
 
@@ -206,7 +206,7 @@ class ConfigManager {
         migrateLegacyConfig(config);
         this.pendingMutations.push(migrateLegacyConfig);
         return this.startWithoutSaving(config, `config.json was read, but saving to it failed (${messageOf(error)}). ` +
-          `Desktop Commander uses the settings it read; changes to them can't be saved until config.json is writable.`);
+          `DeskPilot uses the settings it read; changes to them can't be saved until config.json is writable.`);
       }
     }
     return config;

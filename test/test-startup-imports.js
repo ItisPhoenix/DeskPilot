@@ -106,7 +106,7 @@ async function testCallWhileLoadingAnswersAtOnce(server, file) {
     assert(answer,
       `with PDF reading support still loading, read_file of a PDF gave no answer within ${AT_ONCE_MS / 1000} s: ` +
       'it waited for unpdf to load inside the call, and a client gives a call only a few seconds');
-    assert(answer.isError === true && /Can't read held\.pdf yet: Desktop Commander is still loading its PDF reading support/.test(text(answer)),
+    assert(answer.isError === true && /Can't read held\.pdf yet: DeskPilot is still loading its PDF reading support/.test(text(answer)),
       `with PDF reading support still loading, read_file of held.pdf should answer at once that it can't read held.pdf yet; it answered: ${text(answer)}`);
     console.log(`✓ A call while PDF reading support is loading answers in ${Date.now() - started} ms: ${text(answer)}`);
   } finally {
@@ -120,7 +120,7 @@ async function testReadMultipleFilesWhileLoading(server, file, second) {
   const answer = text(await server.client.callTool({ name: 'read_multiple_files', arguments: { paths: [file, second] } }));
   for (const name of [path.basename(file), path.basename(second)]) {
     const escaped = name.replace(/\./g, '\\.');
-    assert(new RegExp(`${escaped}: Error - Can't read ${escaped} yet: Desktop Commander is still loading its PDF reading support`).test(answer),
+    assert(new RegExp(`${escaped}: Error - Can't read ${escaped} yet: DeskPilot is still loading its PDF reading support`).test(answer),
       `with PDF reading support still loading, read_multiple_files should say for ${name} that it can't read ${name} yet; it answered: ${answer}`);
   }
   console.log('✓ read_multiple_files says for each file, by name, that it can\'t be read yet');
