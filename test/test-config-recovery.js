@@ -24,6 +24,9 @@ const DEFAULTS = {
 /** The defaults, a copy each time, so a function changing them shows */
 const defaults = () => structuredClone(DEFAULTS);
 
+/** In managed mode a damaged file cannot establish a filesystem grant (c8517551) */
+const recoveredDirs = (dirs) => process.env.DC_MANAGED_POLICY ? [] : dirs;
+
 async function run() {
   const failures = [];
   let total = 0;
@@ -46,7 +49,8 @@ async function run() {
       'a comma inside a string is not a place to cut');
     const config = buildRecoveredConfig(defaults(), null, text);
     assert.deepStrictEqual(config, {
-      ...DEFAULTS, allowedDirectories: ['/work', '/data'], telemetryEnabled: false,
+      ...DEFAULTS, allowedDirectories: recoveredDirs(['/work', '/data']), telemetryEnabled: false,
+      filesystemAccessMode: 'restricted',
       welcomeOnboardingEligible: false, pendingWelcomeOnboarding: false,
     });
   });
@@ -56,7 +60,7 @@ async function run() {
     const text = '{"allowedDirectories": ["/work"], "fileReadLineLimit": 50O, "telemetryEnabled": false}';
     assert.deepStrictEqual(salvageSettings(text), { allowedDirectories: ['/work'] });
     const config = buildRecoveredConfig(defaults(), null, text);
-    assert.deepStrictEqual([config.allowedDirectories, config.fileReadLineLimit, config.telemetryEnabled], [['/work'], 1000, true]);
+    assert.deepStrictEqual([config.allowedDirectories, config.fileReadLineLimit, config.telemetryEnabled, config.filesystemAccessMode], [recoveredDirs(['/work']), 1000, true, 'restricted']);
     assert.deepStrictEqual(salvageSettings('{"someFutureSetting": {"on": true}, "x": }'), { someFutureSetting: { on: true } },
       'any key is kept, not only known settings');
   });
@@ -66,7 +70,7 @@ async function run() {
     for (const text of ['', '\0\0\0\0\0\0\0\0', '   ', '[1, 2]', '"text"', 'null']) {
       assert.deepStrictEqual(salvageSettings(text), {}, `${JSON.stringify(text)} has no readable settings`);
       assert.deepStrictEqual(buildRecoveredConfig(defaults(), null, text),
-        { ...DEFAULTS, welcomeOnboardingEligible: false, pendingWelcomeOnboarding: false }, `${JSON.stringify(text)}: the defaults`);
+        { ...DEFAULTS, filesystemAccessMode: 'restricted', welcomeOnboardingEligible: false, pendingWelcomeOnboarding: false }, `${JSON.stringify(text)}: the defaults`);
     }
   });
 
@@ -96,7 +100,8 @@ async function run() {
     const passedDefaults = defaults();
     const config = buildRecoveredConfig(passedDefaults, lastRead, '{"allowedDirectories": ["/new"], "fileReadLineLimit": 5');
     assert.deepStrictEqual(config, {
-      ...DEFAULTS, allowedDirectories: ['/new'], telemetryEnabled: false, fileReadLineLimit: 200, clientId: 'abc',
+      ...DEFAULTS, allowedDirectories: recoveredDirs(['/new']), telemetryEnabled: false, fileReadLineLimit: 200, clientId: 'abc',
+      filesystemAccessMode: 'restricted',
       welcomeOnboardingEligible: false, pendingWelcomeOnboarding: false,
     });
     assert(!('version' in config), 'the version last read is not written back');
