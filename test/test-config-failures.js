@@ -46,6 +46,9 @@ function canRead(file) {
   }
 }
 
+/** In managed mode a damaged file cannot establish a filesystem grant (c8517551) */
+const recoveredDirs = (env, dirs = ['/work']) => env.DC_MANAGED_POLICY ? [] : dirs;
+
 /** A temporary home whose config.json holds `content` */
 function homeWithConfig(content) {
   const testEnv = createTestEnv();
@@ -88,8 +91,8 @@ async function run() {
           console.log(JSON.stringify({ allowedDirectories: config.allowedDirectories, blockedCommands: config.blockedCommands }));`,
       });
       assert(child.status === 0 && child.result, `loading the config failed (${child.status}): ${child.stderr}`);
-      assert.deepStrictEqual([child.result.allowedDirectories, child.result.blockedCommands], [['/work'], ['rm']],
-        `the session uses ${JSON.stringify([child.result.allowedDirectories, child.result.blockedCommands])} instead of the ["/work"] and ["rm"] still readable in config.json`);
+      assert.deepStrictEqual([child.result.allowedDirectories, child.result.blockedCommands], [recoveredDirs(home.env), ['rm']],
+        `the session uses ${JSON.stringify([child.result.allowedDirectories, child.result.blockedCommands])} instead of the recovered directories and ["rm"] still readable in config.json`);
       assert.strictEqual(fs.readFileSync(home.configPath, 'utf8'), corrupt, 'config.json was rewritten although it could not be read');
       assert(child.stderr.includes('config.json could not be parsed, and replacing it failed (EBUSY'),
         `a warning should say the recovery failed, and why: ${child.stderr}`);

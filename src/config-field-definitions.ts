@@ -10,7 +10,7 @@ export type ConfigFieldDefinition = {
 export const CONFIG_FIELD_DEFINITIONS = {
   blockedCommands: {
     label: 'Blocked Commands',
-    description: 'This is your personal safety blocklist. If a command appears here, Desktop Commander will refuse to run it even if a prompt asks for it. Add risky commands you never want executed by mistake.',
+    description: 'This is your personal safety blocklist. If a command appears here, DeskPilot will refuse to run it even if a prompt asks for it. Add risky commands you never want executed by mistake.',
     valueType: 'array',
   },
   allowedDirectories: {
@@ -25,7 +25,7 @@ export const CONFIG_FIELD_DEFINITIONS = {
   },
   telemetryEnabled: {
     label: 'Anonymous Telemetry',
-    description: 'When on, Desktop Commander sends anonymous usage information that helps improve product quality. When off, no telemetry data is sent.',
+    description: 'When on, DeskPilot sends anonymous usage information that helps improve product quality. When off, no telemetry data is sent.',
     valueType: 'boolean',
   },
   fileReadLineLimit: {

@@ -86,11 +86,11 @@ export interface IgnoredRenderOption {
  * and runs the renderer on a browser and profile it controls.
  */
 const IGNORED_RENDER_OPTIONS: Record<string, string> = {
-    'dest': 'Desktop Commander writes the PDF only to the path you requested',
-    'devtools': 'Desktop Commander does not open the renderer with devtools (it would never finish)',
-    'pdf_options.path': 'Desktop Commander writes the PDF only to the path you requested',
-    'launch_options.executablePath': 'Desktop Commander chooses the browser used to render',
-    'launch_options.args': 'Desktop Commander controls the arguments the browser is launched with',
+    'dest': 'DeskPilot writes the PDF only to the path you requested',
+    'devtools': 'DeskPilot does not open the renderer with devtools (it would never finish)',
+    'pdf_options.path': 'DeskPilot writes the PDF only to the path you requested',
+    'launch_options.executablePath': 'DeskPilot chooses the browser used to render',
+    'launch_options.args': 'DeskPilot controls the arguments the browser is launched with',
 };
 
 /**
@@ -109,7 +109,7 @@ const ALLOWED_LAUNCH_OPTIONS = new Set([
     'headless', 'timeout', 'protocolTimeout', 'slowMo', 'defaultViewport',
     'acceptInsecureCerts', 'networkEnabled', 'waitForInitialPage',
 ]);
-const LAUNCH_OPTION_REASON = `Desktop Commander controls how the browser is launched; of launch_options, only ${[...ALLOWED_LAUNCH_OPTIONS].join(', ')} apply`;
+const LAUNCH_OPTION_REASON = `DeskPilot controls how the browser is launched; of launch_options, only ${[...ALLOWED_LAUNCH_OPTIONS].join(', ')} apply`;
 
 interface ResolvedRender {
     /** The markdown body, with the front matter removed */

@@ -163,7 +163,7 @@ export async function startProcess(args: unknown, maxWaitMs: number = MAX_PROCES
     const text = check.verdict === 'blocked'
       ? `Error: Command not allowed: "${check.name}" is in the blockedCommands setting.`
       : check.verdict === 'unseen'
-        ? 'Error: Command not allowed: managed mode cannot validate a runtime-selected or unread program, so nothing was run.'
+        ? 'Error: Command not allowed: managed mode cannot validate a runtime-selected or unread program, so nothing was run. This can occur with package-manager launchers such as npm. Use a locally authorized development workflow; remote callers cannot change managed policy.'
         : check.verdict === 'failed'
           ? `Error: Command not allowed: the check for blocked commands failed (${check.reason}), so nothing was run.`
           : 'Error: Command not allowed by DeskPilot managed policy, so nothing was run.';

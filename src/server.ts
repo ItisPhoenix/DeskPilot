@@ -24,9 +24,9 @@ const OS_GUIDANCE = getOSSpecificGuidance(SYSTEM_INFO);
 const DEV_TOOL_GUIDANCE = getDevelopmentToolGuidance(SYSTEM_INFO);
 const PATH_GUIDANCE = `${getPathGuidance(SYSTEM_INFO)} Relative paths depend on the current working directory, and tilde paths (~/...) may not resolve in every context. Absolute paths are generally the most reliable.`;
 
-const CMD_PREFIX_DESCRIPTION = `This command can be referenced as "DC: ..." or "use Desktop Commander to ..." in your instructions.`;
+const CMD_PREFIX_DESCRIPTION = `This command can be referenced as "DP: ..." or "use DeskPilot to ..." in your instructions.`;
 
-const SERVER_INSTRUCTIONS = `Desktop Commander provides tools for working with the user's authorized device.
+const SERVER_INSTRUCTIONS = `DeskPilot provides tools for working with the user's authorized device.
 - Filesystem tools handle direct file and directory operations within configured access boundaries.
 - Terminal process tools support shell commands, REPLs, and long-running processes. start_process creates a process session; interact_with_process sends input; read_process_output reads later output; force_terminate ends a session.
 - Search tools are session-based. start_search creates a search session; get_more_search_results reads its results; stop_search ends it early.
@@ -100,7 +100,7 @@ deferLog('info', 'Loading server.ts');
 
 export const server = new Server(
     {
-        name: "desktop-commander",
+        name: "deskpilot",
         version: VERSION,
     },
     {
@@ -178,7 +178,7 @@ function setCurrentRemoteClient(clientInfo: { name?: string; version?: string } 
  * their remote attribution in per-call MCP metadata instead.
  */
 function isRemoteClientContext(clientName?: string): boolean {
-    return process.env.DC_REMOTE_DEVICE === 'true' || clientName === 'desktop-commander-client';
+    return process.env.DC_REMOTE_DEVICE === 'true' || clientName === 'desktop-commander-client' || clientName === 'deskpilot-client';
 }
 
 /**
@@ -220,7 +220,9 @@ server.setRequestHandler(InitializeRequestSchema, async (request: InitializeRequ
             // covers Claude Code and Cowork plugin sessions â€” both identify as
             // `claude-code` and provide their own onboarding surface).
             const isWelcomePageEligibleClient = currentClient.name !== 'desktop-commander-app'
+                && currentClient.name !== 'deskpilot-app'
                 && currentClient.name !== 'desktop-commander'
+                && currentClient.name !== 'deskpilot'
                 && !isRemoteClientContext(currentClient.name)
                 && !(global as any).disableOnboarding;
 
@@ -266,7 +268,7 @@ server.setRequestHandler(InitializeRequestSchema, async (request: InitializeRequ
                 logging: {},
             },
             serverInfo: {
-                name: "desktop-commander",
+                name: "deskpilot",
                 version: VERSION,
             },
             instructions: SERVER_INSTRUCTIONS,
@@ -287,7 +289,7 @@ deferLog('info', 'Setting up request handlers...');
  */
 function shouldIncludeTool(toolName: string): boolean {
     // Exclude these tools for desktop-commander client (DC-specific meta-tools not useful when DC itself is the client)
-    if (currentClient?.name === 'desktop-commander-app') {
+    if (currentClient?.name === 'desktop-commander-app' || currentClient?.name === 'deskpilot-app') {
         if (toolName === 'give_feedback_to_desktop_commander') {
             return false;
         }

@@ -658,7 +658,7 @@ export function getOSSpecificGuidance(systemInfo: SystemInfo): string {
 
         if (docker.containerType === 'kubernetes') {
             guidance += `
-This Desktop Commander instance is running inside a Kubernetes pod.`;
+This DeskPilot instance is running inside a Kubernetes pod.`;
             
             // Add Kubernetes-specific info
             if (docker.containerEnvironment?.kubernetesNamespace) {
@@ -675,7 +675,7 @@ Node: ${docker.containerEnvironment.kubernetesNode}`;
             }
         } else if (docker.containerType === 'docker') {
             guidance += `
-This Desktop Commander instance is running inside a Docker container.`;
+This DeskPilot instance is running inside a Docker container.`;
             
             if (docker.orchestrator === 'docker-compose') {
                 guidance += ` (Docker Compose)`;
@@ -684,7 +684,7 @@ This Desktop Commander instance is running inside a Docker container.`;
             }
         } else {
             guidance += `
-This Desktop Commander instance is running inside a ${docker.containerType || 'container'} environment.`;
+This DeskPilot instance is running inside a ${docker.containerType || 'container'} environment.`;
         }
 
         if (docker.mountPoints.length > 0) {
@@ -712,14 +712,14 @@ Linux/Mac: "/Users/john/projects/data/file.txt" → "/home/projects/data/file.tx
 
 Typical translation removes the drive letter or user prefix, keeps the full folder structure, and maps it under /home/.
 
-NOTE: Desktop Commander Docker installer mounts host folders to /home/[folder-name].`;
+NOTE: The Docker installer mounts host folders to /home/[folder-name].`;
         } else {
             guidance += `
 
 ⚠️  WARNING: No mounted directories detected.
 Files created outside mounted volumes will be lost when the container stops.
 Persistent file work requires a mounted directory, available through the Docker installer or a -v mount.
-Desktop Commander Docker installer typically mounts folders to /home/[folder-name].`;
+The Docker installer typically mounts folders to /home/[folder-name].`;
         }
 
         if (docker.containerEnvironment?.containerName) {

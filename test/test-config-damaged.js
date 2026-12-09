@@ -64,6 +64,9 @@ function homeWithConfig(content) {
 
 const corruptCopiesIn = (configDir) => fs.readdirSync(configDir).filter((name) => name.startsWith('config.json.corrupt.'));
 
+/** In managed mode a damaged file cannot establish a filesystem grant (c8517551) */
+const recoveredDirs = (env, dirs = ['/work']) => env.DC_MANAGED_POLICY ? [] : dirs;
+
 async function run() {
   const failures = [];
   let total = 0;
@@ -105,7 +108,7 @@ async function run() {
     try {
       const child = runConfigManagerChild(home.env, { prelude: writesFail('.tmp'), body: settingsInEffect });
       assert(child.status === 0 && child.result, `loading the config failed (${child.status}): ${child.stderr}`);
-      assert.deepStrictEqual(child.result.allowedDirectories, ['/work'], `when the repair failed, allowedDirectories is ${JSON.stringify(child.result.allowedDirectories)} instead of the ["/work"] the damaged file still gives`);
+      assert.deepStrictEqual(child.result.allowedDirectories, recoveredDirs(home.env), `when the repair failed, allowedDirectories is ${JSON.stringify(child.result.allowedDirectories)} instead of the recovered value (a damaged file cannot establish a grant in managed mode)`);
       assert.deepStrictEqual(child.result.blockedCommands, ['rm'], `when the repair failed, blockedCommands is ${JSON.stringify(child.result.blockedCommands)} instead of the ["rm"] the damaged file still gives`);
       assert.strictEqual(child.result.telemetryEnabled, false, 'the damaged file turns telemetry off, but it was on for the session');
       const copies = corruptCopiesIn(home.configDir);
@@ -132,14 +135,14 @@ async function run() {
           console.log(JSON.stringify({ allowedDirectories: config.allowedDirectories, blockedCommands: config.blockedCommands, firstRun: configManager.isFirstRun() }));`,
       });
       assert(second.status === 0 && second.result, `the second start failed (${second.status}): ${second.stderr}`);
-      assert.deepStrictEqual(second.result.allowedDirectories, ['/work'], `the start after a repair that could not be written uses allowedDirectories ${JSON.stringify(second.result.allowedDirectories)} instead of the ["/work"] the damaged file gives`);
+      assert.deepStrictEqual(second.result.allowedDirectories, recoveredDirs(home.env), `the start after a repair that could not be written uses allowedDirectories ${JSON.stringify(second.result.allowedDirectories)} instead of the recovered value (a damaged file cannot establish a grant in managed mode)`);
       assert.deepStrictEqual(second.result.blockedCommands, ['rm'], `the start after a repair that could not be written uses blockedCommands ${JSON.stringify(second.result.blockedCommands)} instead of the ["rm"] the damaged file gives`);
       assert.strictEqual(second.result.firstRun, false, 'the start after a repair that could not be written was taken for a first run');
       assert.strictEqual(afterFirst, damaged, afterFirst === null
         ? 'a repair that could not be written left no config.json'
         : 'a repair that could not be written changed config.json');
       const onDisk = JSON.parse(fs.readFileSync(home.configPath, 'utf8'));
-      assert.deepStrictEqual([onDisk.allowedDirectories, onDisk.blockedCommands], [['/work'], ['rm']], `config.json was repaired as ${JSON.stringify([onDisk.allowedDirectories, onDisk.blockedCommands])}`);
+      assert.deepStrictEqual([onDisk.allowedDirectories, onDisk.blockedCommands], [recoveredDirs(home.env), ['rm']], `config.json was repaired as ${JSON.stringify([onDisk.allowedDirectories, onDisk.blockedCommands])}`);
       const copies = corruptCopiesIn(home.configDir);
       assert.strictEqual(copies.length, 1, `the damaged file should be kept as one corrupt copy, not one per repair: ${copies.join(', ')}`);
       assert.strictEqual(fs.readFileSync(path.join(home.configDir, copies[0]), 'utf8'), damaged, 'the corrupt copy should hold the damaged text');
@@ -156,10 +159,10 @@ async function run() {
     try {
       const child = runConfigManagerChild(home.env, { body: settingsInEffect });
       assert(child.status === 0 && child.result, `loading the config failed (${child.status}): ${child.stderr}`);
-      assert.deepStrictEqual(child.result.allowedDirectories, ['/work'], `the replacement kept allowedDirectories ${JSON.stringify(child.result.allowedDirectories)} instead of the config's own ["/work"] (["/"] is a nested object's)`);
+      assert.deepStrictEqual(child.result.allowedDirectories, recoveredDirs(home.env), `the replacement kept allowedDirectories ${JSON.stringify(child.result.allowedDirectories)} instead of the config's own recovered value (not the nested object's ["/"])`);
       assert.deepStrictEqual(child.result.blockedCommands, child.result.defaultBlockedCommands, `the replacement kept blockedCommands ${JSON.stringify(child.result.blockedCommands)}: the config has none of its own, so they must be the defaults, not a nested object's []`);
       const onDisk = JSON.parse(fs.readFileSync(home.configPath, 'utf8'));
-      assert.deepStrictEqual([onDisk.allowedDirectories, onDisk.blockedCommands], [['/work'], child.result.defaultBlockedCommands], `config.json was replaced with ${JSON.stringify([onDisk.allowedDirectories, onDisk.blockedCommands])}`);
+      assert.deepStrictEqual([onDisk.allowedDirectories, onDisk.blockedCommands], [recoveredDirs(home.env), child.result.defaultBlockedCommands], `config.json was replaced with ${JSON.stringify([onDisk.allowedDirectories, onDisk.blockedCommands])}`);
     } finally {
       home.cleanup();
     }
@@ -264,8 +267,8 @@ async function run() {
       assert(ids[0] && ids[0] === ids[1], `after a failed startup repair, the client id changed between calls: ${JSON.stringify(ids)}`);
       assert(saved, 'the client id used after the failed repair was not saved within 15 s once writes worked again');
       assert.strictEqual(saved.clientId, ids[0], `the client id saved is ${saved.clientId}, not the one used for the session (${ids[0]})`);
-      assert.deepStrictEqual([saved.allowedDirectories, saved.blockedCommands], [['/work'], ['rm']],
-        `config.json was repaired with ${JSON.stringify([saved.allowedDirectories, saved.blockedCommands])} instead of the recovered ["/work"] and ["rm"]`);
+      assert.deepStrictEqual([saved.allowedDirectories, saved.blockedCommands], [recoveredDirs(home.env), ['rm']],
+        `config.json was repaired with ${JSON.stringify([saved.allowedDirectories, saved.blockedCommands])} instead of the recovered directories and ["rm"]`);
     } finally {
       home.cleanup();
     }
@@ -368,7 +371,9 @@ async function run() {
       const kept = ({ clientId, telemetryEnabled, fileReadLineLimit, fileWriteLineLimit, defaultShell, allowedDirectories, blockedCommands }) =>
         ({ clientId, telemetryEnabled, fileReadLineLimit, fileWriteLineLimit, defaultShell, allowedDirectories, blockedCommands });
       const expected = kept(settings);
+      if (home.env.DC_MANAGED_POLICY) expected.allowedDirectories = [];
       assert.deepStrictEqual(kept(child.result.onDisk), expected, `config.json was repaired as ${JSON.stringify(kept(child.result.onDisk))}`);
+      assert.strictEqual(child.result.onDisk.filesystemAccessMode, 'restricted', 'a damaged file cannot restore full access');
       assert.deepStrictEqual(kept(child.result.inEffect), expected, `the settings in effect after the repair are ${JSON.stringify(kept(child.result.inEffect))}`);
       assert.strictEqual(child.result.onDisk.sawOnboardingPage, true, 'the write must land');
     } finally {
