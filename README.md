@@ -2,6 +2,10 @@
 
 **Windows-first desktop control for ChatGPT, using the official OpenAI tunnel client.**
 
+Let ChatGPT run terminal commands, edit files, take screenshots and use the mouse and keyboard on your Windows PC, with each of those five abilities switched off until you turn it on.
+
+**You need:** Windows 10 or 11 (x64) and a ChatGPT plan that allows custom MCP tunnels. Business and Enterprise/Edu document this; Pro, Plus and Free are not confirmed. See [Requirements](#requirements-and-service-availability).
+
 DeskPilot v1.0.1 Beta is a source-first Windows MCP host. It lets a trusted ChatGPT session invoke explicitly enabled tools for terminal processes, files, screen capture, mouse input, and keyboard input on your desktop. This Beta has automated and mock-service validation; clean-VM installation, live ChatGPT, and physical desktop acceptance remain unverified as documented in [docs/release-validation.md](docs/release-validation.md).
 
 DeskPilot is derived from [Desktop Commander](https://github.com/wonderwhy-er/DesktopCommanderMCP). The upstream MIT license and attribution are retained in [LICENSE](LICENSE), [NOTICE](NOTICE), and [UPSTREAM.md](UPSTREAM.md).
